@@ -10,3 +10,8 @@ class Body:                                             # מחלקה שמייצ�
         self.mass = mass                                # שמירת המסה של הגוף בקילוגרמים
         self.heat_capacity = heat_capacity              # שמירת קיבול החום של הגוף
         self.temperature = temperature                  # שמירת הטמפרטורה הנוכחית של הגוף במעלות צלזיוס
+
+    def add_heat(self, heat_amount):                    # מתודה שמוסיפה חום לגוף בג'אולים (יכול להיות גם ערך שלילי)
+        delta_t = heat_amount / (self.mass * self.heat_capacity)  # חישוב השינוי בטמפרטורה לפי הנוסחה הפיזיקלית
+        self.temperature = self.temperature + delta_t   # עדכון הטמפרטורה החדשה של הגוף
+        return self.temperature                         # החזרת הטמפרטורה החדשה (בלי שאני להדפיס אותה)
