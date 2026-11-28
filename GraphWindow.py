@@ -1,14 +1,6 @@
 import os
 import csv
-from PySide6.QtWidgets import (
-    QApplication,
-    QWidget,
-    QHBoxLayout,
-    QVBoxLayout,
-    QComboBox,
-    QPushButton,
-    QMessageBox,
-)
+from PySide6.QtWidgets import ( QApplication, QWidget, QHBoxLayout, QVBoxLayout, QComboBox, QPushButton, QMessageBox,)
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
