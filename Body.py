@@ -15,3 +15,12 @@ class Body:                                             # מחלקה שמייצ�
         delta_t = heat_amount / (self.mass * self.heat_capacity)  # חישוב השינוי בטמפרטורה לפי הנוסחה הפיזיקלית
         self.temperature = self.temperature + delta_t   # עדכון הטמפרטורה החדשה של הגוף
         return self.temperature                         # החזרת הטמפרטורה החדשה (בלי שאני להדפיס אותה)
+
+if __name__ == '__main__':                              # קוד בדיקה שרץ רק אם מריצים את הקובץ הזה ישירות ולא מייבאים אותו
+    test_body = Body(100, 0.15, 200)                    # הגדרת גוף לבדיקה: מסה 100, קיבול חום 0.15, טמפרטורה 200
+
+    temp_after_add = test_body.add_heat(20)             # הוספת 20 ג'אול לגוף ושמירת הטמפרטורה שחזרה
+    print(temp_after_add)                               # הדפסת הערך שהמתודה החזירה
+
+    temp_after_sub = test_body.add_heat(-40)            # הוספת מינוס 40 ג'אול לגוף ושמירת התוצאה
+    print(temp_after_sub)                               # הדפסת הערך שהמתודה החזירה
