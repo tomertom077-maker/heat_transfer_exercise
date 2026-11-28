@@ -28,6 +28,12 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.body1 = None                               # ישמור את האובייקט של הגוף השמאלי כשנתחיל סימולציה
         self.body2 = None                               # ישמור את האובייקט של הגוף הימני כשנתחיל סימולציה
         self.dt = 0.05                                  # צעד הזמן של כל חישוב בסימולציה בשניות (50 מילישניות)
+        self.elapsed_time = 0.0                         # הזמן המצטבר שעבר מתחילת הניסוי הנוכחי בשניות
+
+        # רשימות לשמירת היסטוריית הנתונים של הניסוי עבור שרטוט הגרפים וייצוא לאקסל
+        self.time_history = []                          # רשימת זמני המדידה בשניות
+        self.body1_temp_history = []                    # רשימת הטמפרטורות של גוף 1 לאורך הזמן
+        self.body2_temp_history = []                    # רשימת הטמפרטורות של גוף 2 לאורך הזמן
 
         # אתחול הטיימר שמריץ את צעדי הסימולציה באופן רציף
         self.timer = QTimer(self)                       # יצירת טיימר של PySide6
@@ -337,6 +343,12 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
             self.body1 = Body(left_mass, left_heat_cap, left_temp)
             self.body2 = Body(right_mass, right_heat_cap, right_temp)
 
+            # אתחול הזמן ורשימות הנתונים בתחילת כל ניסוי חדש כדי שלא יישארו נתונים מניסוי קודם
+            self.elapsed_time = 0.0
+            self.time_history = [0.0]                   # שמירת נקודת ההתחלה בזמן 0
+            self.body1_temp_history = [left_temp]       # שמירת הטמפרטורה ההתחלתית של גוף 1
+            self.body2_temp_history = [right_temp]      # שמירת הטמפרטורה ההתחלתית של גוף 2
+
             self.timer.start()                          # הפעלת הטיימר שמתחיל להריץ את הסימולציה
         else:                                           # כשהכפתור משוחרר - עוצרים את הסימולציה
             self.timer.stop()                           # עצירת הטיימר
@@ -357,7 +369,13 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         new_t1 = self.body1.add_heat(delta_q1)
         new_t2 = self.body2.add_heat(delta_q2)
 
-        # שלב 3: עדכון הממשק הגרפי (מספרים, סליידרים וצבעים) עבור שני הגופים
+        # שלב 3: איסוף הנתונים החדשים לרשימות ההיסטוריה בעזרת append
+        self.elapsed_time = self.elapsed_time + self.dt         # קידום הזמן המצטבר של הניסוי
+        self.time_history.append(self.elapsed_time)             # הוספת הזמן הנוכחי לרשימת הזמנים
+        self.body1_temp_history.append(new_t1)                  # הוספת הטמפרטורה החדשה של גוף 1
+        self.body2_temp_history.append(new_t2)                  # הוספת הטמפרטורה החדשה של גוף 2
+
+        # שלב 4: עדכון הממשק הגרפי (מספרים, סליידרים וצבעים) עבור שני הגופים
         self.left_temp_display.setText(f'{new_t1:.1f} °C')     # עדכון הטמפרטורה המדויקת של גוף 1
         self.right_temp_display.setText(f'{new_t2:.1f} °C')    # עדכון הטמפרטורה המדויקת של גוף 2
 
