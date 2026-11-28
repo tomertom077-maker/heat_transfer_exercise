@@ -10,9 +10,10 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QGridLayout,
 )
-from PySide6.QtCore import Qt
-from About import AboutWindow                           # ייבוא חלון ה-About שבנינו קודם
-from GraphWindow import GraphWindow                     # ייבוא חלון הגרפים שבנינו קודם
+from PySide6.QtCore import Qt, QTimer
+from Body import Body                                   # ייבוא המחלקה הפיזיקלית שבנינו בשלב 1
+from About import AboutWindow                           # ייבוא חלון ה-About שבנינו בשלב 2
+from GraphWindow import GraphWindow                     # ייבוא חלון הגרפים שבנינו בשלב 2
 
 
 class HeatTransfer(QWidget):                            # המחלקה הראשית של חלון סימולציית מעבר החום
@@ -22,6 +23,16 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         # יצירת משתנים עבור החלונות הנוספים של התוכנה
         self.about_window = AboutWindow()               # יצירת אובייקט חלון ה-About
         self.graph_window = GraphWindow(self)           # יצירת חלון הגרפים והעברת גישה לחלון הראשי
+
+        # יצירת משתנים נוספים שנצטרך לטובת הסימולציה הפיזיקלית
+        self.body1 = None                               # ישמור את האובייקט של הגוף השמאלי כשנתחיל סימולציה
+        self.body2 = None                               # ישמור את האובייקט של הגוף הימני כשנתחיל סימולציה
+        self.dt = 0.05                                  # צעד הזמן של כל חישוב בסימולציה בשניות (50 מילישניות)
+
+        # אתחול הטיימר שמריץ את צעדי הסימולציה באופן רציף
+        self.timer = QTimer(self)                       # יצירת טיימר של PySide6
+        self.timer.setInterval(50)                      # הגדרת קצב ריצה של כל 50 מילישניות (תואם ל-dt = 0.05)
+        self.timer.timeout.connect(self.timer_method)   # חיבור כל פעימה של הטיימר למתודת החישוב הפיזיקלי
 
         self.setupUI()                                  # קריאה למתודה שבונה את כל הרכיבים הגרפיים בחלון
 
@@ -128,6 +139,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.left_slider.setRange(0, 200)               # הגבלת הטמפרטורה לטווח של 0 עד 200 מעלות
         self.left_slider.setValue(200)                  # ערך התחלתי של 200 מעלות כמו בדוגמה במטלה
         self.left_slider.setFixedHeight(200)            # גובה זהה לגובה של הגוף השמאלי
+        self.left_slider.valueChanged.connect(self.left_temperature_changed)  # עדכון חי בזמן גרירת הסליידר השמאלי
         top_layout.addWidget(self.left_slider)          # הוספת הסליידר השמאלי לשורה העליונה
         top_layout.addSpacing(20)                       # רווח קטן בין הסליידר לבין הגוף עצמו
 
@@ -189,6 +201,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.right_slider.setRange(0, 200)              # הגבלת הטמפרטורה לטווח 0 עד 200 מעלות
         self.right_slider.setValue(0)                   # ערך התחלתי של 0 מעלות כמו בדוגמה במטלה
         self.right_slider.setFixedHeight(200)           # גובה זהה לגוף הימני
+        self.right_slider.valueChanged.connect(self.right_temperature_changed)  # עדכון חי בזמן גרירת הסליידר הימני
         top_layout.addWidget(self.right_slider)         # הוספת הסליידר הימני לשורה העליונה
 
         main_layout.addLayout(top_layout)               # הוספת כל החלק העליון לחלון הראשי
@@ -238,6 +251,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.start_stop_button = QPushButton('Start', self)  # כפתור הפעלה ועצירה של הסימולציה
         self.start_stop_button.setObjectName('startButton')  # חיבור לעיצוב המיוחד של כפתור ההפעלה ב-CSS
         self.start_stop_button.setCheckable(True)       # הגדרת הכפתור כדו-מצבי (Toggle) לפי דרישות המטלה
+        self.start_stop_button.clicked.connect(self.start_stop_button_method)  # חיבור הלחיצה להפעלה ועצירה
         center_buttons_layout.addWidget(self.start_stop_button)
 
         self.graphs_button = QPushButton('Graphs', self)     # כפתור לפתיחת חלון הגרפים
@@ -286,6 +300,78 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
 
         main_layout.addLayout(bottom_layout)            # הוספת החלק התחתון לחלון הראשי
         self.setLayout(main_layout)                     # החלת הפריסה הראשית על החלון
+
+    def update_body_color(self, body_box, temperature): # מתודת עזר שממירה טמפרטורה (0-200) לכל תחום האדום (0-255)
+        red_value = int((temperature / 200.0) * 255)    # חישוב עוצמת הצבע האדום באופן יחסי לטמפרטורה
+        red_value = max(0, min(255, red_value))         # שמירה שהערך יישאר תמיד בטווח התקני של RGB
+        body_box.setStyleSheet(f'background-color: rgb({red_value}, 0, 0); border-radius: 6px;')
+
+    def left_temperature_changed(self):                 # מתודה שמופעלת תוך כדי גרירת הסליידר השמאלי
+        temp = self.left_slider.value()                 # קריאת הטמפרטורה הנוכחית מהסליידר השמאלי
+        self.left_temp_display.setText(f'{temp:.1f} °C')  # עדכון תצוגת המספר בתיבת הטמפרטורה השמאלית
+        self.update_body_color(self.left_body_box, temp)  # עדכון הצבע של הגוף השמאלי בהתאם לטמפרטורה
+        if self.timer.isActive() and self.body1 is not None:  # אם מזיזים את הסליידר בזמן שהסימולציה רצה
+            self.body1.temperature = float(temp)        # מעדכן גם את הטמפרטורה בתוך האובייקט של גוף 1
+
+    def right_temperature_changed(self):                # מתודה שמופעלת תוך כדי גרירת הסליידר הימני
+        temp = self.right_slider.value()                # קריאת הטמפרטורה הנוכחית מהסליידר הימני
+        self.right_temp_display.setText(f'{temp:.1f} °C')  # עדכון תצוגת המספר בתיבת הטמפרטורה הימנית
+        self.update_body_color(self.right_body_box, temp)  # עדכון הצבע של הגוף הימני בהתאם לטמפרטורה
+        if self.timer.isActive() and self.body2 is not None:  # אם מזיזים את הסליידר בזמן שהסימולציה רצה
+            self.body2.temperature = float(temp)        # מעדכן גם את הטמפרטורה בתוך האובייקט של גוף 2
+
+    def start_stop_button_method(self):                 # מתודה שמפעילה או עוצרת את הסימולציה לפי מצב הכפתור
+        if self.start_stop_button.isChecked():          # כשהכפתור לחוץ - מתחילים סימולציה חדשה
+            self.start_stop_button.setText('Stop')      # שינוי הכיתוב על הכפתור כדי שיהיה ברור שניתן לעצור
+
+            # קריאת כל הנתונים הנוכחיים מהמסך עבור שני הגופים
+            left_mass = self.left_mass_input.value()
+            left_heat_cap = self.left_heat_cap_input.value()
+            left_temp = float(self.left_temp_display.text().split()[0])
+
+            right_mass = self.right_mass_input.value()
+            right_heat_cap = self.right_heat_cap_input.value()
+            right_temp = float(self.right_temp_display.text().split()[0])
+
+            # יצירת אובייקטים חדשים של המחלקה Body עם הנתונים שהוזנו במסך
+            self.body1 = Body(left_mass, left_heat_cap, left_temp)
+            self.body2 = Body(right_mass, right_heat_cap, right_temp)
+
+            self.timer.start()                          # הפעלת הטיימר שמתחיל להריץ את הסימולציה
+        else:                                           # כשהכפתור משוחרר - עוצרים את הסימולציה
+            self.timer.stop()                           # עצירת הטיימר
+            self.start_stop_button.setText('Start')     # החזרת הכיתוב על הכפתור למצב התחלה
+
+    def timer_method(self):                             # מתודה שרצה בכל פעימת טיימר ומבצעת צעד פיזיקלי אחד
+        sigma = self.conductivity_input.value()         # קריאת ערך המוליכות הנוכחי מהמסך
+        t1 = self.body1.temperature                     # הטמפרטורה הנוכחית של גוף 1
+        t2 = self.body2.temperature                     # הטמפרטורה הנוכחית של גוף 2
+
+        # שלב 1 בפיזיקה: חישוב קצב מעבר החום (I1 ו-I2) וכמות החום שעוברת בצעד הזמן (Q1 ו-Q2)
+        heat_flow_1 = sigma * (t2 - t1)                 # I1 = sigma * (T2 - T1)
+        heat_flow_2 = sigma * (t1 - t2)                 # I2 = sigma * (T1 - T2)
+        delta_q1 = heat_flow_1 * self.dt                # dQ1 = I1 * dt
+        delta_q2 = heat_flow_2 * self.dt                # dQ2 = I2 * dt
+
+        # שלב 2 בפיזיקה: הוספת החום לגופים דרך מתודת add_heat וקבלת הטמפרטורות החדשות
+        new_t1 = self.body1.add_heat(delta_q1)
+        new_t2 = self.body2.add_heat(delta_q2)
+
+        # שלב 3: עדכון הממשק הגרפי (מספרים, סליידרים וצבעים) עבור שני הגופים
+        self.left_temp_display.setText(f'{new_t1:.1f} °C')     # עדכון הטמפרטורה המדויקת של גוף 1
+        self.right_temp_display.setText(f'{new_t2:.1f} °C')    # עדכון הטמפרטורה המדויקת של גוף 2
+
+        # עדכון מיקום הסליידרים בלי להפעיל שוב את אירוע הגרירה כדי שלא תאבד ספרה עשרונית
+        self.left_slider.blockSignals(True)
+        self.left_slider.setValue(max(0, min(200, round(new_t1))))
+        self.left_slider.blockSignals(False)
+
+        self.right_slider.blockSignals(True)
+        self.right_slider.setValue(max(0, min(200, round(new_t2))))
+        self.right_slider.blockSignals(False)
+
+        self.update_body_color(self.left_body_box, new_t1)     # עדכון צבע הגוף השמאלי לטמפרטורה החדשה
+        self.update_body_color(self.right_body_box, new_t2)    # עדכון צבע הגוף הימני לטמפרטורה החדשה
 
     def open_graph_window(self):                        # מתודה שפותחת ומציגה את חלון הגרפים
         self.graph_window.show()                        # הצגת חלון הגרפים על המסך
