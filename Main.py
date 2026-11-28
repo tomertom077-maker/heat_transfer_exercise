@@ -5,7 +5,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSlider,
     QDoubleSpinBox,
-    QAbstractSpinBox,
     QFrame,
     QHBoxLayout,
     QVBoxLayout,
@@ -30,7 +29,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.setWindowTitle('Heat Transfer')            # כותרת החלון כדי שלא יופיע השם python
         self.resize(640, 460)                           # הגדרת גודל התחלתי נוח ומסודר לחלון
 
-        # עיצוב כללי של החלון, הפקדים והסליידרים עם צבע טקסט כהה במפורש כדי שיראה טוב גם במצב כהה ב-Windows
+        # עיצוב כללי של החלון, הפקדים והסליידרים בצבעים ברורים ונקיים
         self.setStyleSheet("""
             QWidget {
                 background-color: #f4f6f9;
@@ -42,6 +41,17 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
                 color: #1f2937;
                 font-weight: bold;
                 background-color: transparent;
+            }
+            QLabel#tempDisplay {
+                background-color: #e2e8f0;
+                color: #111827;
+                border: 1px solid #94a3b8;
+                border-radius: 5px;
+                padding: 5px 8px;
+                min-width: 105px;
+                min-height: 24px;
+                font-size: 13px;
+                font-weight: bold;
             }
             QDoubleSpinBox {
                 background-color: #ffffff;
@@ -56,11 +66,9 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
             QDoubleSpinBox:focus {
                 border: 2px solid #2563eb;
             }
-            QDoubleSpinBox#tempDisplay {
-                background-color: #e2e8f0;
-                color: #111827;
-                border: 1px solid #94a3b8;
-                font-weight: bold;
+            QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+                width: 0px;
+                border: none;
             }
             QPushButton {
                 background-color: #e2e8f0;
@@ -142,7 +150,6 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
 
         # תיבה להזנת מוליכות החום בין הגופים
         self.conductivity_input = QDoubleSpinBox(self)  # פקד מספרי עשרוני עבור מוליכות החום
-        self.conductivity_input.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצים למראה נקי כמו בדוגמה
         self.conductivity_input.setAlignment(Qt.AlignCenter)    # מרכוז המספר והיחידות בתוך התיבה
         self.conductivity_input.setFixedWidth(130)      # רוחב קבוע ונקי כדי שלא יימתח על כל האמצע
         self.conductivity_input.setRange(0.01, 1000.0)  # חסימת ערך של 0 או שלילי כדי למנוע נתון לא הגיוני
@@ -196,18 +203,12 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         left_inputs_layout.setHorizontalSpacing(10)     # רווח בין הכיתוב לתיבה
 
         self.left_temp_label = QLabel('Temp.', self)    # כיתוב נלווה לטמפרטורה של גוף 1
-        self.left_temp_display = QDoubleSpinBox(self)   # תצוגת הטמפרטורה של גוף 1 במצב קריאה בלבד
-        self.left_temp_display.setObjectName('tempDisplay')   # חיבור לעיצוב האפור הכהה והברור ב-CSS
-        self.left_temp_display.setReadOnly(True)        # חסימת עריכה ידנית כדי שהשינוי יתבצע רק מהסליידר
-        self.left_temp_display.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצי מעלה/מטה
-        self.left_temp_display.setRange(0.0, 200.0)     # טווח תקין של 0 עד 200 מעלות
-        self.left_temp_display.setDecimals(1)           # ספרה אחת אחרי הנקודה כמו בצילום המסך
-        self.left_temp_display.setValue(200.0)          # ערך התחלתי תואם לסליידר השמאלי
-        self.left_temp_display.setSuffix(' °C')         # הוספת יחידות מעלות צלזיוס בתוך הפקד
+        self.left_temp_display = QLabel('200.0 °C', self)     # תצוגת טמפרטורה ב-QLabel כדי שלא יהיה ניתן להקליד בה
+        self.left_temp_display.setObjectName('tempDisplay')   # חיבור לעיצוב האפור של תיבת הטמפרטורה ב-CSS
+        self.left_temp_display.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)  # יישור הטקסט בתוך התווית
 
         self.left_mass_label = QLabel('Mass', self)     # כיתוב נלווה למסה של גוף 1
         self.left_mass_input = QDoubleSpinBox(self)     # פקד הזנת המסה של גוף 1
-        self.left_mass_input.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצים למראה נקי
         self.left_mass_input.setRange(0.01, 10000.0)    # חסימת 0 או ערך שלילי למסה
         self.left_mass_input.setDecimals(2)             # שתי ספרות אחרי הנקודה
         self.left_mass_input.setValue(10.00)            # ערך ברירת מחדל של 10 ק"ג
@@ -215,7 +216,6 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
 
         self.left_heat_cap_label = QLabel('H. Cap.', self)  # כיתוב נלווה לקיבול החום של גוף 1
         self.left_heat_cap_input = QDoubleSpinBox(self)     # פקד הזנת קיבול החום של גוף 1
-        self.left_heat_cap_input.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצים למראה נקי
         self.left_heat_cap_input.setRange(0.01, 10000.0)    # חסימת 0 או ערך שלילי לקיבול חום
         self.left_heat_cap_input.setDecimals(2)             # שתי ספרות אחרי הנקודה
         self.left_heat_cap_input.setSingleStep(0.1)         # צעד שינוי נוח
@@ -255,18 +255,12 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         right_inputs_layout.setVerticalSpacing(10)      # רווח אנכי בין השורות
         right_inputs_layout.setHorizontalSpacing(10)    # רווח בין התיבה לכיתוב
 
-        self.right_temp_display = QDoubleSpinBox(self)  # תצוגת הטמפרטורה של גוף 2 במצב קריאה בלבד
-        self.right_temp_display.setObjectName('tempDisplay')  # חיבור לעיצוב האפור הכהה והברור ב-CSS
-        self.right_temp_display.setReadOnly(True)       # חסימת עריכה ידנית כדי שהשינוי יתבצע רק מהסליידר
-        self.right_temp_display.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצי מעלה/מטה
-        self.right_temp_display.setRange(0.0, 200.0)    # טווח תקין של 0 עד 200 מעלות
-        self.right_temp_display.setDecimals(1)          # ספרה אחת אחרי הנקודה
-        self.right_temp_display.setValue(0.0)           # ערך התחלתי תואם לסליידר הימני
-        self.right_temp_display.setSuffix(' °C')        # הוספת יחידות מעלות צלזיוס בתוך הפקד
+        self.right_temp_display = QLabel('0.0 °C', self)      # תצוגת טמפרטורה ב-QLabel כדי שלא יהיה ניתן להקליד בה
+        self.right_temp_display.setObjectName('tempDisplay')  # חיבור לעיצוב האפור של תיבת הטמפרטורה ב-CSS
+        self.right_temp_display.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)  # יישור הטקסט בתוך התווית
         self.right_temp_label = QLabel('Temp.', self)   # כיתוב נלווה לטמפרטורה של גוף 2
 
         self.right_mass_input = QDoubleSpinBox(self)    # פקד הזנת המסה של גוף 2
-        self.right_mass_input.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצים למראה נקי
         self.right_mass_input.setRange(0.01, 10000.0)   # חסימת 0 או ערך שלילי למסה
         self.right_mass_input.setDecimals(2)            # שתי ספרות אחרי הנקודה
         self.right_mass_input.setValue(10.00)           # ערך ברירת מחדל של 10 ק"ג
@@ -274,7 +268,6 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.right_mass_label = QLabel('Mass', self)    # כיתוב נלווה למסה של גוף 2
 
         self.right_heat_cap_input = QDoubleSpinBox(self)    # פקד הזנת קיבול החום של גוף 2
-        self.right_heat_cap_input.setButtonSymbols(QAbstractSpinBox.NoButtons)  # הסתרת חיצים למראה נקי
         self.right_heat_cap_input.setRange(0.01, 10000.0)   # חסימת 0 או ערך שלילי לקיבול חום
         self.right_heat_cap_input.setDecimals(2)            # שתי ספרות אחרי הנקודה
         self.right_heat_cap_input.setSingleStep(0.1)        # צעד שינוי נוח
@@ -303,6 +296,11 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
 
 if __name__ == '__main__':                              # קוד הרצה ראשי של התוכנה
     app = QApplication()                                # יצירת האפליקציה
+    app.setStyle('Fusion')                              # עיצוב אחיד לכל מערכות ההפעלה
+    try:
+        app.styleHints().setColorScheme(Qt.ColorScheme.Light)  # כפיית עיצוב בהיר כדי שמצב כהה ב-Windows לא יפריע
+    except AttributeError:
+        pass
     window = HeatTransfer()                             # יצירת החלון הראשי של סימולציית מעבר החום
     window.show()                                       # הצגת החלון הראשי על המסך
     app.exec()                                          # הפעלת לולאת האירועים עד לסגירת התוכנה
