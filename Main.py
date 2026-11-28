@@ -1,21 +1,8 @@
-from PySide6.QtWidgets import (
-    QApplication,
-    QWidget,
-    QLabel,
-    QPushButton,
-    QSlider,
-    QDoubleSpinBox,
-    QComboBox,
-    QCheckBox,
-    QFrame,
-    QHBoxLayout,
-    QVBoxLayout,
-    QGridLayout,
-)
+from PySide6.QtWidgets import ( QApplication, QWidget, QLabel, QPushButton, QSlider, QDoubleSpinBox, QComboBox, QCheckBox, QFrame, QHBoxLayout, QVBoxLayout, QGridLayout )
 from PySide6.QtCore import Qt, QTimer
-from Body import Body                                   # ייבוא המחלקה הפיזיקלית שבנינו בשלב 1
-from About import AboutWindow                           # ייבוא חלון ה-About שבנינו בשלב 2
-from GraphWindow import GraphWindow                     # ייבוא חלון הגרפים שבנינו בשלב 2
+from Body import Body                                   # ייבוא המחלקה הפיזיקלית מקובץ נפרד
+from About import AboutWindow                           # ייבוא האודות מהקובץ החיצוני גם כן
+from GraphWindow import GraphWindow                     # ייבוא חלון הגרפים
 
 
 class HeatTransfer(QWidget):                            # המחלקה הראשית של חלון סימולציית מעבר החום
@@ -26,7 +13,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.about_window = AboutWindow()               # יצירת אובייקט חלון ה-About
         self.graph_window = GraphWindow(self)           # יצירת חלון הגרפים והעברת גישה לחלון הראשי
 
-        # מילון חומרים מוכנים לבחירה מהירה (בסקאלה של ערך ברירת המחדל 0.40 במטלה)
+        # מילון חומרים מוכנים לבחירה מהירה (בסקאלה של ערך ברירת המחדל 0.40 במטלה) למטרת הבונוס
         self.materials = {
             'Custom': None,                             # מצב הזנה ידנית של המשתמש
             'Lead': 0.13,                               # עופרת - מתחממת ומתקררת מהר מאוד
@@ -57,8 +44,8 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         self.setupUI()                                  # קריאה למתודה שבונה את כל הרכיבים הגרפיים בחלון
 
     def setupUI(self):                                  # בניית התצורה הויזואלית של החלון הראשי
-        self.setWindowTitle('Heat Transfer')            # כותרת החלון כדי שלא יופיע השם python
-        self.resize(700, 560)                           # הגדלה קלה של החלון כדי שכל פקדי הבונוסים יישבו מרווח
+        self.setWindowTitle('Heat Transfer')            # כותרת החלון 
+        self.resize(700, 560)                           # הגדלה קלה של החלון כדי שכל פקדי הבונוסים יראו מרווחים כמו שצריך
 
         # עיצוב מושקע של החלון עם רקע גרדיאנט עדין, כפתורים ופקדים ברורים
         self.setStyleSheet("""
@@ -195,7 +182,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         main_layout.setContentsMargins(26, 22, 26, 18)  # שוליים נקיים מסביב לכל התוכן בחלון
         main_layout.setSpacing(18)                      # מרווח אחיד בין האזורים
 
-        # ==================== חלק עליון: סליידרים, שני הגופים והגשר המוליך ====================
+        #  חלק עליון: סליידרים, שני הגופים והגשר המוליך 
         top_layout = QHBoxLayout()                      # פריסה אופקית שמסדרת את הסליידרים והגופים משמאל לימין
         top_layout.setSpacing(0)                        # ביטול מרווחים אוטומטיים כדי שהגשר יתחבר לגופים
 
@@ -271,11 +258,11 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
 
         main_layout.addLayout(top_layout)               # הוספת כל החלק העליון לחלון הראשי
 
-        # ==================== חלק תחתון: נתוני גוף 1, כפתורי שליטה ונתוני גוף 2 ====================
+        #  חלק תחתון: נתוני גוף 1, כפתורי שליטה ונתוני גוף 2 
         bottom_layout = QHBoxLayout()                   # פריסה אופקית ל-3 אזורים: גוף 1, כפתורים, גוף 2
         bottom_layout.setSpacing(20)                    # מרווח אחיד בין שלושת האזורים
 
-        # ----- אזור הזנת נתונים עבור גוף 1 (שמאל) -----
+        #  אזור הזנת נתונים עבור גוף 1 (שמאל) 
         left_inputs_layout = QGridLayout()              # טבלה מסודרת של כיתובים ופקדים לגוף השמאלי
         left_inputs_layout.setVerticalSpacing(8)        # רווח אנכי בין השורות
         left_inputs_layout.setHorizontalSpacing(10)     # רווח בין הכיתוב לתיבה
@@ -329,7 +316,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         left_inputs_layout.addWidget(self.left_heater_input, 4, 1)
         bottom_layout.addLayout(left_inputs_layout)
 
-        # ----- אזור כפתורי השליטה והאוטומציה במרכז -----
+        #  אזור כפתורי השליטה והאוטומציה במרכז 
         center_buttons_layout = QVBoxLayout()           # סידור הכפתורים אחד מתחת לשני באמצע
         center_buttons_layout.setSpacing(10)            # מרווח אחיד בין הכפתורים
 
@@ -355,7 +342,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         center_buttons_layout.addStretch()
         bottom_layout.addLayout(center_buttons_layout)
 
-        # ----- אזור הזנת נתונים עבור גוף 2 (ימין) -----
+        #  אזור הזנת נתונים עבור גוף 2 (ימין) 
         right_inputs_layout = QGridLayout()             # טבלה מסודרת של פקדים וכיתובים לגוף הימני
         right_inputs_layout.setVerticalSpacing(8)       # רווח אנכי בין השורות
         right_inputs_layout.setHorizontalSpacing(10)    # רווח בין התיבה לכיתוב
@@ -448,7 +435,7 @@ class HeatTransfer(QWidget):                            # המחלקה הראש�
         if not is_running:
             self.connector_bar.setText('')
             return
-
+        
         # הצגת חצים זזים לכיוון מעבר החום (מהגוף החם אל הגוף הקר)
         phase = (self.tick_count // 3) % 3              # מחליף פריים של אנימציה כל 3 פעימות טיימר
         if temp1 - temp2 > 0.5:                         # חום זורם משמאל לימין
